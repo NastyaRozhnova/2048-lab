@@ -9,6 +9,91 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <main class="game-container">
+        <header class="game-header">
+            <h1>2048</h1>
+
+            <div class="score-box">
+                <span>Счёт</span>
+                <span id="score">0</span>
+            </div>
+        </header>
+
+        <p class="description">
+            Объединяй одинаковые плитки и набирай очки!
+        </p>
+
+        <div class="game-actions">
+            <button id="restart-button" type="button">
+                Новая игра
+            </button>
+
+            <button id="undo-button" type="button">
+                Отмена хода
+            </button>
+
+            <button id="leaderboard-button" type="button">
+                Рекорды
+            </button>
+        </div>
+
+        <div class="game-board" id="game-board">
+            <div class="grid-container" id="grid-container"></div>
+            <div class="tile-container" id="tile-container"></div>
+        </div>
+
+        <p class="instructions">
+            Используй стрелки для перемещения плиток.
+        </p>
+    </main>
+
+    <dialog id="game-over-dialog" class="modal">
+        <h2>Игра окончена!</h2>
+
+        <p id="final-score"></p>
+
+        <p id="game-over-message">
+            Введи своё имя, чтобы сохранить результат.
+        </p>
+
+        <form id="record-form">
+            <label for="player-name">Имя игрока</label>
+
+            <input id="player-name"
+                   type="text"
+                   placeholder="Введите имя"
+                   maxlength="30"
+                   required>
+
+            <button type="submit">
+                Сохранить результат
+            </button>
+        </form>
+
+        <button id="game-over-restart" type="button">
+            Начать заново
+        </button>
+    </dialog>
+
+    <dialog id="leaderboard-dialog" class="modal">
+        <h2>Таблица лидеров</h2>
+
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Имя</th>
+                    <th>Очки</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+
+        <button id="close-leaderboard" type="button">
+            Закрыть
+        </button>
+    </dialog>
 
     <script type="module" src="js/game.js"></script>
 </body>
