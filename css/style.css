@@ -1,0 +1,176 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px;
+    font-family: Arial, sans-serif;
+    background-color: #faf8ef;
+    color: #776e65;
+}
+
+/* Основной контейнер */
+
+.game-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 30px auto;
+}
+
+/* Заголовок и счёт */
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: 72px;
+}
+
+.score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 110px;
+    padding: 12px 20px;
+    background-color: #bbada0;
+    color: white;
+    border-radius: 8px;
+}
+
+#score {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.description {
+    margin: 16px 0;
+    line-height: 1.5;
+}
+
+/* Кнопки */
+
+.game-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+button {
+    border: none;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background-color: #8f7a66;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: #776e65;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.game-actions button {
+    flex: 1;
+}
+
+/* Игровое поле */
+
+.game-board {
+    --board-size: 4;
+    --gap: 10px;
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: #bbada0;
+    border-radius: 10px;
+}
+
+.grid-container,
+.tile-container {
+    position: absolute;
+    inset: 0;
+    padding: var(--gap);
+    display: grid;
+    grid-template-columns: repeat(var(--board-size), 1fr);
+    grid-template-rows: repeat(var(--board-size), 1fr);
+    gap: var(--gap);
+}
+
+.tile-container {
+    pointer-events: none;
+}
+
+.instructions {
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Модальные окна */
+
+.modal {
+    width: calc(100% - 32px);
+    max-width: 460px;
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+    background-color: #faf8ef;
+    color: #776e65;
+    text-align: center;
+}
+
+.modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal h2 {
+    margin-top: 0;
+}
+
+/* Форма сохранения результата */
+
+#record-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #bbada0;
+    border-radius: 6px;
+}
+
+/* Таблица лидеров */
+
+.leaderboard-table {
+    width: 100%;
+    margin: 20px 0;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 10px 6px;
+    border-bottom: 1px solid #cdc1b4;
+}
+
+[hidden] {
+    display: none !important;
+}
