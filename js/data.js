@@ -1,1 +1,8 @@
 export const BOARD_SIZE = 4;
+
+export const TILE_VALUES = [2, 4];
+
+export const INITIAL_TILE_COUNT = {
+    min: 1,
+    max: 3
+};

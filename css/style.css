@@ -117,6 +117,70 @@ button:disabled {
     pointer-events: none;
 }
 
+/* Игровые плитки */
+
+.tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    font-size: clamp(18px, 7vw, 42px);
+    font-weight: bold;
+    background-color: #3c3a32;
+    color: #f9f6f2;
+}
+
+.tile-2 {
+    background-color: #eee4da;
+    color: #776e65;
+}
+
+.tile-4 {
+    background-color: #ede0c8;
+    color: #776e65;
+}
+
+.tile-8 {
+    background-color: #f2b179;
+}
+
+.tile-16 {
+    background-color: #f59563;
+}
+
+.tile-32 {
+    background-color: #f67c5f;
+}
+
+.tile-64 {
+    background-color: #f65e3b;
+}
+
+.tile-128 {
+    background-color: #edcf72;
+    font-size: clamp(16px, 6vw, 36px);
+}
+
+.tile-256 {
+    background-color: #edcc61;
+    font-size: clamp(16px, 6vw, 36px);
+}
+
+.tile-512 {
+    background-color: #edc850;
+    font-size: clamp(16px, 6vw, 36px);
+}
+
+.tile-1024 {
+    background-color: #edc53f;
+    font-size: clamp(14px, 5vw, 30px);
+}
+
+.tile-2048 {
+    background-color: #edc22e;
+    font-size: clamp(14px, 5vw, 30px);
+}
+
 .instructions {
     text-align: center;
     line-height: 1.5;

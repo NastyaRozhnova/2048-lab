@@ -1,8 +1,16 @@
-import { BOARD_SIZE } from './data.js';
+import {
+    BOARD_SIZE,
+    TILE_VALUES,
+    INITIAL_TILE_COUNT
+} from './data.js';
 
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
+const tileContainer = document.getElementById('tile-container');
 
+let board = [];
+
+// Создание фоновой сетки
 function createGrid() {
     gridContainer.replaceChildren();
 
@@ -16,4 +24,93 @@ function createGrid() {
     }
 }
 
+// Создание пустого игрового поля
+function createEmptyBoard() {
+    return Array.from(
+        { length: BOARD_SIZE },
+        () => Array(BOARD_SIZE).fill(0)
+    );
+}
+
+// Генерация случайного целого числа
+function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Поиск свободных ячеек
+function getEmptyCells() {
+    const emptyCells = [];
+
+    for (let row = 0; row < BOARD_SIZE; row++) {
+        for (let col = 0; col < BOARD_SIZE; col++) {
+            if (board[row][col] === 0) {
+                emptyCells.push({ row, col });
+            }
+        }
+    }
+
+    return emptyCells;
+}
+
+// Добавление случайной плитки
+function addRandomTile() {
+    const emptyCells = getEmptyCells();
+
+    if (emptyCells.length === 0) {
+        return;
+    }
+
+    const randomCell = emptyCells[
+        getRandomInt(0, emptyCells.length - 1)
+    ];
+
+    const randomValue = TILE_VALUES[
+        getRandomInt(0, TILE_VALUES.length - 1)
+    ];
+
+    board[randomCell.row][randomCell.col] = randomValue;
+}
+
+// Отображение плиток
+function renderBoard() {
+    tileContainer.replaceChildren();
+
+    for (let row = 0; row < BOARD_SIZE; row++) {
+        for (let col = 0; col < BOARD_SIZE; col++) {
+            const value = board[row][col];
+
+            if (value === 0) {
+                continue;
+            }
+
+            const tile = document.createElement('div');
+
+            tile.classList.add('tile', `tile-${value}`);
+            tile.textContent = value;
+
+            tile.style.gridRow = row + 1;
+            tile.style.gridColumn = col + 1;
+
+            tileContainer.appendChild(tile);
+        }
+    }
+}
+
+// Инициализация игры
+function initGame() {
+    board = createEmptyBoard();
+
+    const tileCount = getRandomInt(
+        INITIAL_TILE_COUNT.min,
+        INITIAL_TILE_COUNT.max
+    );
+
+    for (let i = 0; i < tileCount; i++) {
+        addRandomTile();
+    }
+
+    renderBoard();
+}
+
 createGrid();
+initGame();
