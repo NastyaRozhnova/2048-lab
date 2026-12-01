@@ -6,15 +6,18 @@ import {
     KEY_DIRECTIONS
 } from './data.js';
 
-import { moveBoard } from './logic.js';
+import { moveBoard, isGameOver } from './logic.js';
 
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
 const tileContainer = document.getElementById('tile-container');
 const scoreElement = document.getElementById('score');
+const gameOverDialog = document.getElementById('game-over-dialog');
+const finalScoreElement = document.getElementById('final-score');
 
 let board = [];
 let score = 0;
+let gameOver = false;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -107,10 +110,26 @@ function renderScore() {
     scoreElement.textContent = score;
 }
 
+// Проверка и отображение окончания игры
+function checkGameOver() {
+    if (!isGameOver(board)) {
+        return;
+    }
+
+    gameOver = true;
+
+    finalScoreElement.textContent = `Твой результат: ${score} очков`;
+
+    if (!gameOverDialog.open) {
+        gameOverDialog.showModal();
+    }
+}
+
 // Инициализация игры
 function initGame() {
     board = createEmptyBoard();
     score = 0;
+    gameOver = false;
 
     const tileCount = getRandomInt(
         INITIAL_TILE_COUNT.min,
@@ -127,9 +146,14 @@ function initGame() {
 
 // Выполнение игрового хода
 export function moveTiles(direction) {
+    if (gameOver) {
+        return;
+    }
+
     const result = moveBoard(board, direction);
 
     if (!result.changed) {
+        checkGameOver();
         return;
     }
 
@@ -147,6 +171,8 @@ export function moveTiles(direction) {
 
     renderBoard();
     renderScore();
+
+    checkGameOver();
 }
 
 // Управление с клавиатуры
@@ -170,3 +196,7 @@ createGrid();
 initGame();
 
 document.addEventListener('keydown', handleKeyDown);
+
+gameOverDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+});

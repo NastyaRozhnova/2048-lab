@@ -1,4 +1,7 @@
-import { BOARD_SIZE } from './data.js';
+import {
+    BOARD_SIZE,
+    KEY_DIRECTIONS
+} from './data.js';
 
 // Перемещение и слияние плиток внутри одной линии
 function mergeLine(line) {
@@ -100,4 +103,13 @@ export function moveBoard(board, direction) {
         changed,
         score
     };
+}
+
+// Проверка окончания игры
+export function isGameOver(board) {
+    const directions = Object.values(KEY_DIRECTIONS);
+
+    return directions.every(direction => {
+        return !moveBoard(board, direction).changed;
+    });
 }
