@@ -14,6 +14,10 @@ const tileContainer = document.getElementById('tile-container');
 const scoreElement = document.getElementById('score');
 const gameOverDialog = document.getElementById('game-over-dialog');
 const finalScoreElement = document.getElementById('final-score');
+const restartButton = document.getElementById('restart-button');
+const gameOverRestartButton = document.getElementById('game-over-restart');
+const recordForm = document.getElementById('record-form');
+const gameOverMessage = document.getElementById('game-over-message');
 
 let board = [];
 let score = 0;
@@ -144,6 +148,23 @@ function initGame() {
     renderScore();
 }
 
+// Перезапуск игры
+function restartGame() {
+    if (gameOverDialog.open) {
+        gameOverDialog.close();
+    }
+
+    recordForm.reset();
+    recordForm.hidden = false;
+
+    gameOverMessage.textContent =
+        'Введи своё имя, чтобы сохранить результат.';
+
+    finalScoreElement.textContent = '';
+
+    initGame();
+}
+
 // Выполнение игрового хода
 export function moveTiles(direction) {
     if (gameOver) {
@@ -200,3 +221,6 @@ document.addEventListener('keydown', handleKeyDown);
 gameOverDialog.addEventListener('cancel', event => {
     event.preventDefault();
 });
+
+restartButton.addEventListener('click', restartGame);
+gameOverRestartButton.addEventListener('click', restartGame);
