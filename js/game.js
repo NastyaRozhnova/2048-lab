@@ -8,6 +8,8 @@ import {
 
 import { moveBoard, isGameOver } from './logic.js';
 
+import { saveGame, loadGame } from './storage.js';
+
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
 const tileContainer = document.getElementById('tile-container');
@@ -143,6 +145,8 @@ function undoMove() {
     renderBoard();
     renderScore();
     updateUndoButton();
+
+    saveGameState();
 }
 
 // Проверка и отображение окончания игры
@@ -159,6 +163,36 @@ function checkGameOver() {
     if (!gameOverDialog.open) {
         gameOverDialog.showModal();
     }
+}
+
+// Сохранение текущего состояния игры
+function saveGameState() {
+    saveGame({
+        board,
+        score,
+        previousState
+    });
+}
+
+// Восстановление игровой сессии
+function restoreGame() {
+    const savedState = loadGame();
+
+    if (savedState === null) {
+        initGame();
+        return;
+    }
+
+    board = savedState.board;
+    score = savedState.score;
+    previousState = savedState.previousState;
+    gameOver = false;
+
+    renderBoard();
+    renderScore();
+    updateUndoButton();
+
+    checkGameOver();
 }
 
 // Инициализация игры
@@ -180,6 +214,8 @@ function initGame() {
     renderBoard();
     renderScore();
     updateUndoButton();
+
+    saveGameState();
 }
 
 // Перезапуск игры
@@ -231,6 +267,7 @@ export function moveTiles(direction) {
     updateUndoButton();
 
     checkGameOver();
+    saveGameState();
 }
 
 // Управление с клавиатуры
@@ -251,7 +288,7 @@ function handleKeyDown(event) {
 }
 
 createGrid();
-initGame();
+restoreGame();
 
 document.addEventListener('keydown', handleKeyDown);
 

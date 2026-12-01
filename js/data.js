@@ -18,3 +18,5 @@ export const KEY_DIRECTIONS = {
     ArrowUp: 'up',
     ArrowDown: 'down'
 };
+
+export const GAME_STORAGE_KEY = '2048-game-state';
