@@ -10,8 +10,10 @@ import { moveBoard } from './logic.js';
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
 const tileContainer = document.getElementById('tile-container');
+const scoreElement = document.getElementById('score');
 
 let board = [];
+let score = 0;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -99,9 +101,15 @@ function renderBoard() {
     }
 }
 
+// Обновление текущего счёта
+function renderScore() {
+    scoreElement.textContent = score;
+}
+
 // Инициализация игры
 function initGame() {
     board = createEmptyBoard();
+    score = 0;
 
     const tileCount = getRandomInt(
         INITIAL_TILE_COUNT.min,
@@ -113,6 +121,7 @@ function initGame() {
     }
 
     renderBoard();
+    renderScore();
 }
 
 // Выполнение игрового хода
@@ -124,6 +133,7 @@ export function moveTiles(direction) {
     }
 
     board = result.board;
+    score += result.score;
 
     const tileCount = getRandomInt(
         MOVE_TILE_COUNT.min,
@@ -135,6 +145,7 @@ export function moveTiles(direction) {
     }
 
     renderBoard();
+    renderScore();
 }
 
 createGrid();

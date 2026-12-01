@@ -1,14 +1,43 @@
 import { BOARD_SIZE } from './data.js';
 
-// Перемещение плиток внутри одной линии
-function slideLine(line) {
-    const values = line.filter(value => value !== 0);
+// Перемещение и слияние плиток внутри одной линии
+function mergeLine(line) {
+    let values = line.filter(value => value !== 0);
+
+    let score = 0;
+    let merged;
+
+    do {
+        merged = false;
+
+        const newValues = [];
+
+        for (let i = 0; i < values.length; i++) {
+            if (values[i] === values[i + 1]) {
+                const mergedValue = values[i] * 2;
+
+                newValues.push(mergedValue);
+                score += mergedValue;
+
+                merged = true;
+                i++;
+            } else {
+                newValues.push(values[i]);
+            }
+        }
+
+        values = newValues;
+
+    } while (merged);
 
     while (values.length < BOARD_SIZE) {
         values.push(0);
     }
 
-    return values;
+    return {
+        values,
+        score
+    };
 }
 
 // Получение координат ячейки в зависимости от направления
@@ -31,11 +60,12 @@ function getCoordinates(line, index, direction) {
     }
 }
 
-// Перемещение всех плиток игрового поля
+// Перемещение и слияние плиток игрового поля
 export function moveBoard(board, direction) {
     const newBoard = board.map(row => [...row]);
 
     let changed = false;
+    let score = 0;
 
     for (let line = 0; line < BOARD_SIZE; line++) {
         const values = [];
@@ -48,14 +78,16 @@ export function moveBoard(board, direction) {
             values.push(board[row][col]);
         }
 
-        const movedValues = slideLine(values);
+        const result = mergeLine(values);
+
+        score += result.score;
 
         for (let index = 0; index < BOARD_SIZE; index++) {
             const [row, col] = getCoordinates(
                 line, index, direction
             );
 
-            newBoard[row][col] = movedValues[index];
+            newBoard[row][col] = result.values[index];
 
             if (newBoard[row][col] !== board[row][col]) {
                 changed = true;
@@ -65,6 +97,7 @@ export function moveBoard(board, direction) {
 
     return {
         board: newBoard,
-        changed
+        changed,
+        score
     };
 }
