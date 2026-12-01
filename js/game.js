@@ -15,6 +15,7 @@ const scoreElement = document.getElementById('score');
 const gameOverDialog = document.getElementById('game-over-dialog');
 const finalScoreElement = document.getElementById('final-score');
 const restartButton = document.getElementById('restart-button');
+const undoButton = document.getElementById('undo-button');
 const gameOverRestartButton = document.getElementById('game-over-restart');
 const recordForm = document.getElementById('record-form');
 const gameOverMessage = document.getElementById('game-over-message');
@@ -22,6 +23,7 @@ const gameOverMessage = document.getElementById('game-over-message');
 let board = [];
 let score = 0;
 let gameOver = false;
+let previousState = null;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -114,6 +116,35 @@ function renderScore() {
     scoreElement.textContent = score;
 }
 
+// Обновление доступности кнопки отмены
+function updateUndoButton() {
+    undoButton.disabled = previousState === null || gameOver;
+}
+
+// Сохранение состояния перед ходом
+function savePreviousState() {
+    previousState = {
+        board: board.map(row => [...row]),
+        score: score
+    };
+}
+
+// Отмена последнего хода
+function undoMove() {
+    if (previousState === null || gameOver) {
+        return;
+    }
+
+    board = previousState.board;
+    score = previousState.score;
+
+    previousState = null;
+
+    renderBoard();
+    renderScore();
+    updateUndoButton();
+}
+
 // Проверка и отображение окончания игры
 function checkGameOver() {
     if (!isGameOver(board)) {
@@ -121,6 +152,7 @@ function checkGameOver() {
     }
 
     gameOver = true;
+    updateUndoButton();
 
     finalScoreElement.textContent = `Твой результат: ${score} очков`;
 
@@ -134,6 +166,7 @@ function initGame() {
     board = createEmptyBoard();
     score = 0;
     gameOver = false;
+    previousState = null;
 
     const tileCount = getRandomInt(
         INITIAL_TILE_COUNT.min,
@@ -146,6 +179,7 @@ function initGame() {
 
     renderBoard();
     renderScore();
+    updateUndoButton();
 }
 
 // Перезапуск игры
@@ -178,6 +212,8 @@ export function moveTiles(direction) {
         return;
     }
 
+    savePreviousState();
+
     board = result.board;
     score += result.score;
 
@@ -192,6 +228,7 @@ export function moveTiles(direction) {
 
     renderBoard();
     renderScore();
+    updateUndoButton();
 
     checkGameOver();
 }
@@ -224,3 +261,4 @@ gameOverDialog.addEventListener('cancel', event => {
 
 restartButton.addEventListener('click', restartGame);
 gameOverRestartButton.addEventListener('click', restartGame);
+undoButton.addEventListener('click', undoMove);
