@@ -11,3 +11,10 @@ export const MOVE_TILE_COUNT = {
     min: 1,
     max: 2
 };
+
+export const KEY_DIRECTIONS = {
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowUp: 'up',
+    ArrowDown: 'down'
+};

@@ -2,7 +2,8 @@ import {
     BOARD_SIZE,
     TILE_VALUES,
     INITIAL_TILE_COUNT,
-    MOVE_TILE_COUNT
+    MOVE_TILE_COUNT,
+    KEY_DIRECTIONS
 } from './data.js';
 
 import { moveBoard } from './logic.js';
@@ -148,5 +149,24 @@ export function moveTiles(direction) {
     renderScore();
 }
 
+// Управление с клавиатуры
+function handleKeyDown(event) {
+    if (!Object.hasOwn(KEY_DIRECTIONS, event.key)) {
+        return;
+    }
+
+    if (document.querySelector('dialog[open]')) {
+        return;
+    }
+
+    const direction = KEY_DIRECTIONS[event.key];
+
+    event.preventDefault();
+
+    moveTiles(direction);
+}
+
 createGrid();
 initGame();
+
+document.addEventListener('keydown', handleKeyDown);
