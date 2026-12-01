@@ -1,8 +1,11 @@
 import {
     BOARD_SIZE,
     TILE_VALUES,
-    INITIAL_TILE_COUNT
+    INITIAL_TILE_COUNT,
+    MOVE_TILE_COUNT
 } from './data.js';
+
+import { moveBoard } from './logic.js';
 
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
@@ -103,6 +106,28 @@ function initGame() {
     const tileCount = getRandomInt(
         INITIAL_TILE_COUNT.min,
         INITIAL_TILE_COUNT.max
+    );
+
+    for (let i = 0; i < tileCount; i++) {
+        addRandomTile();
+    }
+
+    renderBoard();
+}
+
+// Выполнение игрового хода
+export function moveTiles(direction) {
+    const result = moveBoard(board, direction);
+
+    if (!result.changed) {
+        return;
+    }
+
+    board = result.board;
+
+    const tileCount = getRandomInt(
+        MOVE_TILE_COUNT.min,
+        MOVE_TILE_COUNT.max
     );
 
     for (let i = 0; i < tileCount; i++) {

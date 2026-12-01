@@ -6,3 +6,8 @@ export const INITIAL_TILE_COUNT = {
     min: 1,
     max: 3
 };
+
+export const MOVE_TILE_COUNT = {
+    min: 1,
+    max: 2
+};
