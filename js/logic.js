@@ -5,7 +5,12 @@ import {
 
 // Перемещение и слияние плиток внутри одной линии
 function mergeLine(line) {
-    let values = line.filter(value => value !== 0);
+    let values = line
+        .map((value, index) => ({
+            value,
+            sources: [index]
+        }))
+        .filter(tile => tile.value !== 0);
 
     let score = 0;
     let merged;
@@ -16,13 +21,23 @@ function mergeLine(line) {
         const newValues = [];
 
         for (let i = 0; i < values.length; i++) {
-            if (values[i] === values[i + 1]) {
-                const mergedValue = values[i] * 2;
+            if (
+                i + 1 < values.length &&
+                values[i].value === values[i + 1].value
+            ) {
+                const mergedValue = values[i].value * 2;
 
-                newValues.push(mergedValue);
+                newValues.push({
+                    value: mergedValue,
+                    sources: [
+                        ...values[i].sources,
+                        ...values[i + 1].sources
+                    ]
+                });
+
                 score += mergedValue;
-
                 merged = true;
+
                 i++;
             } else {
                 newValues.push(values[i]);
@@ -33,17 +48,13 @@ function mergeLine(line) {
 
     } while (merged);
 
-    while (values.length < BOARD_SIZE) {
-        values.push(0);
-    }
-
     return {
         values,
         score
     };
 }
 
-// Получение координат ячейки в зависимости от направления
+// Получение координат ячейки
 function getCoordinates(line, index, direction) {
     switch (direction) {
         case 'left':
@@ -63,12 +74,15 @@ function getCoordinates(line, index, direction) {
     }
 }
 
-// Перемещение и слияние плиток игрового поля
+// Перемещение и слияние плиток
 export function moveBoard(board, direction) {
     const newBoard = board.map(row => [...row]);
 
     let changed = false;
     let score = 0;
+
+    const movements = [];
+    const mergedCells = [];
 
     for (let line = 0; line < BOARD_SIZE; line++) {
         const values = [];
@@ -90,10 +104,33 @@ export function moveBoard(board, direction) {
                 line, index, direction
             );
 
-            newBoard[row][col] = result.values[index];
+            const tile = result.values[index];
+
+            newBoard[row][col] = tile ? tile.value : 0;
 
             if (newBoard[row][col] !== board[row][col]) {
                 changed = true;
+            }
+
+            if (!tile) {
+                continue;
+            }
+
+            if (tile.sources.length > 1) {
+                mergedCells.push({ row, col });
+            }
+
+            for (const source of tile.sources) {
+                const [fromRow, fromCol] = getCoordinates(
+                    line, source, direction
+                );
+
+                movements.push({
+                    fromRow,
+                    fromCol,
+                    toRow: row,
+                    toCol: col
+                });
             }
         }
     }
@@ -101,7 +138,9 @@ export function moveBoard(board, direction) {
     return {
         board: newBoard,
         changed,
-        score
+        score,
+        movements,
+        mergedCells
     };
 }
 

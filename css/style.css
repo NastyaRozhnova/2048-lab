@@ -105,8 +105,8 @@ button:disabled {
     inset: 0;
     padding: var(--gap);
     display: grid;
-    grid-template-columns: repeat(var(--board-size), 1fr);
-    grid-template-rows: repeat(var(--board-size), 1fr);
+    grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--board-size), minmax(0, 1fr));
     gap: var(--gap);
 }
 
@@ -337,5 +337,49 @@ input {
     .tile {
         min-width: 0;
         min-height: 0;
+    }
+}
+
+/* Анимации игровых плиток */
+
+.tile-new {
+    animation: tile-appear 0.18s ease-out;
+}
+
+.tile-merged {
+    animation: tile-merge 0.18s ease-in-out;
+    z-index: 1;
+}
+
+@keyframes tile-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes tile-merge {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile-new,
+    .tile-merged {
+        animation: none;
     }
 }

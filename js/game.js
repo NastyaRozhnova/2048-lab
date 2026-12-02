@@ -16,6 +16,8 @@ import {
     loadLeaderboard
 } from './storage.js';
 
+import { animateMovement } from './animation.js';
+
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
 const tileContainer = document.getElementById('tile-container');
@@ -40,6 +42,7 @@ let previousState = null;
 let recordSaved = false;
 let touchStartX = 0;
 let touchStartY = 0;
+let isAnimating = false;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -100,10 +103,12 @@ function addRandomTile() {
     ];
 
     board[randomCell.row][randomCell.col] = randomValue;
+
+    return randomCell;
 }
 
 // Отображение плиток
-function renderBoard() {
+function renderBoard(mergedCells = [], newCells = []) {
     tileContainer.replaceChildren();
 
     for (let row = 0; row < BOARD_SIZE; row++) {
@@ -119,8 +124,23 @@ function renderBoard() {
             tile.classList.add('tile', `tile-${value}`);
             tile.textContent = value;
 
+            tile.dataset.row = row;
+            tile.dataset.col = col;
+
             tile.style.gridRow = row + 1;
             tile.style.gridColumn = col + 1;
+
+            if (mergedCells.some(cell =>
+                cell.row === row && cell.col === col
+            )) {
+                tile.classList.add('tile-merged');
+            }
+
+            if (newCells.some(cell =>
+                cell.row === row && cell.col === col
+            )) {
+                tile.classList.add('tile-new');
+            }
 
             tileContainer.appendChild(tile);
         }
@@ -134,7 +154,20 @@ function renderScore() {
 
 // Обновление доступности кнопки отмены
 function updateUndoButton() {
-    undoButton.disabled = previousState === null || gameOver;
+    undoButton.disabled =
+        previousState === null ||
+        gameOver ||
+        isAnimating;
+}
+
+// Блокировка кнопок во время анимации
+function setAnimating(value) {
+    isAnimating = value;
+
+    restartButton.disabled = value;
+    leaderboardButton.disabled = value;
+
+    updateUndoButton();
 }
 
 // Сохранение состояния перед ходом
@@ -344,8 +377,12 @@ function restartGame() {
 }
 
 // Выполнение игрового хода
-export function moveTiles(direction) {
-    if (gameOver) {
+export async function moveTiles(direction) {
+    if (
+        gameOver ||
+        isAnimating ||
+        document.querySelector('dialog[open]')
+    ) {
         return;
     }
 
@@ -357,6 +394,7 @@ export function moveTiles(direction) {
     }
 
     savePreviousState();
+    setAnimating(true);
 
     board = result.board;
     score += result.score;
@@ -366,16 +404,33 @@ export function moveTiles(direction) {
         MOVE_TILE_COUNT.max
     );
 
+    const newCells = [];
+
     for (let i = 0; i < tileCount; i++) {
-        addRandomTile();
+        const cell = addRandomTile();
+
+        if (cell) {
+            newCells.push(cell);
+        }
     }
 
-    renderBoard();
-    renderScore();
-    updateUndoButton();
-
-    checkGameOver();
     saveGameState();
+
+    try {
+        await animateMovement(
+            tileContainer,
+            gridContainer,
+            result.movements
+        );
+    } catch (error) {
+        console.warn('Ошибка анимации:', error);
+    } finally {
+        renderBoard(result.mergedCells, newCells);
+        renderScore();
+
+        setAnimating(false);
+        checkGameOver();
+    }
 }
 
 // Управление с клавиатуры

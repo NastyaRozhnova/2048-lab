@@ -26,3 +26,5 @@ export const LEADERBOARD_STORAGE_KEY = '2048-leaderboard';
 export const LEADERBOARD_LIMIT = 10;
 
 export const SWIPE_THRESHOLD = 30;
+
+export const MOVE_ANIMATION_DURATION = 150;
