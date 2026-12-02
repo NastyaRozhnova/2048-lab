@@ -8,7 +8,12 @@ import {
 
 import { moveBoard, isGameOver } from './logic.js';
 
-import { saveGame, loadGame } from './storage.js';
+import {
+    saveGame,
+    loadGame,
+    saveRecord,
+    loadLeaderboard
+} from './storage.js';
 
 const gameBoard = document.getElementById('game-board');
 const gridContainer = document.getElementById('grid-container');
@@ -21,11 +26,17 @@ const undoButton = document.getElementById('undo-button');
 const gameOverRestartButton = document.getElementById('game-over-restart');
 const recordForm = document.getElementById('record-form');
 const gameOverMessage = document.getElementById('game-over-message');
+const playerNameInput = document.getElementById('player-name');
+const leaderboardButton = document.getElementById('leaderboard-button');
+const leaderboardDialog = document.getElementById('leaderboard-dialog');
+const leaderboardBody = document.getElementById('leaderboard-body');
+const closeLeaderboardButton = document.getElementById('close-leaderboard');
 
 let board = [];
 let score = 0;
 let gameOver = false;
 let previousState = null;
+let recordSaved = false;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -149,6 +160,95 @@ function undoMove() {
     saveGameState();
 }
 
+// Отображение таблицы лидеров
+function renderLeaderboard() {
+    const records = loadLeaderboard();
+
+    leaderboardBody.replaceChildren();
+
+    if (records.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = 3;
+        cell.textContent = 'Пока нет сохранённых рекордов';
+
+        row.appendChild(cell);
+        leaderboardBody.appendChild(row);
+
+        return;
+    }
+
+    records.forEach(record => {
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('td');
+        const scoreCell = document.createElement('td');
+        const dateCell = document.createElement('td');
+
+        nameCell.textContent = record.name;
+        scoreCell.textContent = record.score;
+
+        dateCell.textContent = new Date(
+            record.date
+        ).toLocaleDateString('ru-RU');
+
+        row.append(nameCell, scoreCell, dateCell);
+        leaderboardBody.appendChild(row);
+    });
+}
+
+// Открытие таблицы лидеров
+function openLeaderboard() {
+    renderLeaderboard();
+    leaderboardDialog.showModal();
+}
+
+// Обновление формы сохранения рекорда
+function updateRecordForm() {
+    recordForm.hidden = recordSaved;
+
+    gameOverMessage.textContent = recordSaved
+        ? 'Ваш рекорд сохранён!'
+        : 'Введи своё имя, чтобы сохранить результат.';
+}
+
+// Сохранение результата игры
+function handleRecordSubmit(event) {
+    event.preventDefault();
+
+    if (!gameOver || recordSaved) {
+        return;
+    }
+
+    const playerName = playerNameInput.value.trim();
+
+    if (playerName === '') {
+        gameOverMessage.textContent = 'Пожалуйста, введи имя.';
+        playerNameInput.focus();
+
+        return;
+    }
+
+    const record = {
+        name: playerName,
+        score: score,
+        date: new Date().toISOString()
+    };
+
+    if (!saveRecord(record)) {
+        gameOverMessage.textContent =
+            'Не удалось сохранить результат. Попробуй ещё раз.';
+
+        return;
+    }
+
+    recordSaved = true;
+
+    updateRecordForm();
+    saveGameState();
+}
+
 // Проверка и отображение окончания игры
 function checkGameOver() {
     if (!isGameOver(board)) {
@@ -160,6 +260,8 @@ function checkGameOver() {
 
     finalScoreElement.textContent = `Твой результат: ${score} очков`;
 
+    updateRecordForm();
+
     if (!gameOverDialog.open) {
         gameOverDialog.showModal();
     }
@@ -170,7 +272,8 @@ function saveGameState() {
     saveGame({
         board,
         score,
-        previousState
+        previousState,
+        recordSaved
     });
 }
 
@@ -186,6 +289,7 @@ function restoreGame() {
     board = savedState.board;
     score = savedState.score;
     previousState = savedState.previousState;
+    recordSaved = savedState.recordSaved === true;
     gameOver = false;
 
     renderBoard();
@@ -201,6 +305,7 @@ function initGame() {
     score = 0;
     gameOver = false;
     previousState = null;
+    recordSaved = false;
 
     const tileCount = getRandomInt(
         INITIAL_TILE_COUNT.min,
@@ -299,3 +404,11 @@ gameOverDialog.addEventListener('cancel', event => {
 restartButton.addEventListener('click', restartGame);
 gameOverRestartButton.addEventListener('click', restartGame);
 undoButton.addEventListener('click', undoMove);
+
+leaderboardButton.addEventListener('click', openLeaderboard);
+
+closeLeaderboardButton.addEventListener('click', () => {
+    leaderboardDialog.close();
+});
+
+recordForm.addEventListener('submit', handleRecordSubmit);

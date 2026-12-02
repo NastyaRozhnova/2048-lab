@@ -242,3 +242,16 @@ input {
 [hidden] {
     display: none !important;
 }
+
+.leaderboard-table th {
+    background-color: #bbada0;
+    color: white;
+}
+
+.leaderboard-table tbody tr:nth-child(even) {
+    background-color: #eee4da;
+}
+
+.leaderboard-table tbody tr:hover {
+    background-color: #ede0c8;
+}
