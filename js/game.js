@@ -3,7 +3,8 @@ import {
     TILE_VALUES,
     INITIAL_TILE_COUNT,
     MOVE_TILE_COUNT,
-    KEY_DIRECTIONS
+    KEY_DIRECTIONS,
+    SWIPE_THRESHOLD
 } from './data.js';
 
 import { moveBoard, isGameOver } from './logic.js';
@@ -37,6 +38,8 @@ let score = 0;
 let gameOver = false;
 let previousState = null;
 let recordSaved = false;
+let touchStartX = 0;
+let touchStartY = 0;
 
 // Создание фоновой сетки
 function createGrid() {
@@ -392,6 +395,42 @@ function handleKeyDown(event) {
     moveTiles(direction);
 }
 
+// Начало касания игрового поля
+function handleTouchStart(event) {
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}
+
+// Определение направления свайпа
+function handleTouchEnd(event) {
+    if (gameOver || document.querySelector('dialog[open]')) {
+        return;
+    }
+
+    const touchEndX = event.changedTouches[0].clientX;
+    const touchEndY = event.changedTouches[0].clientY;
+
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+
+    if (
+        Math.abs(deltaX) < SWIPE_THRESHOLD &&
+        Math.abs(deltaY) < SWIPE_THRESHOLD
+    ) {
+        return;
+    }
+
+    let direction;
+
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        direction = deltaX > 0 ? 'right' : 'left';
+    } else {
+        direction = deltaY > 0 ? 'down' : 'up';
+    }
+
+    moveTiles(direction);
+}
+
 createGrid();
 restoreGame();
 
@@ -412,3 +451,6 @@ closeLeaderboardButton.addEventListener('click', () => {
 });
 
 recordForm.addEventListener('submit', handleRecordSubmit);
+
+gameBoard.addEventListener('touchstart', handleTouchStart);
+gameBoard.addEventListener('touchend', handleTouchEnd);

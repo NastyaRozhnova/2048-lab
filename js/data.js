@@ -24,3 +24,5 @@ export const GAME_STORAGE_KEY = '2048-game-state';
 export const LEADERBOARD_STORAGE_KEY = '2048-leaderboard';
 
 export const LEADERBOARD_LIMIT = 10;
+
+export const SWIPE_THRESHOLD = 30;

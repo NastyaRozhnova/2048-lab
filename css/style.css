@@ -95,6 +95,8 @@ button:disabled {
     aspect-ratio: 1;
     background-color: #bbada0;
     border-radius: 10px;
+    touch-action: none;
+    user-select: none;
 }
 
 .grid-container,
@@ -254,4 +256,86 @@ input {
 
 .leaderboard-table tbody tr:hover {
     background-color: #ede0c8;
+}
+
+/* Адаптивная верстка */
+
+.mobile-instructions {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .desktop-instructions {
+        display: none;
+    }
+
+    .mobile-instructions {
+        display: block;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-container {
+        margin: 20px auto;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px 12px;
+    }
+
+    .game-container {
+        margin: 10px auto;
+    }
+
+    h1 {
+        font-size: 52px;
+    }
+
+    .score-box {
+        min-width: 90px;
+        padding: 10px 12px;
+    }
+
+    #score {
+        font-size: 24px;
+    }
+
+    .description,
+    .instructions {
+        font-size: 14px;
+    }
+
+    .game-board {
+        --gap: 8px;
+    }
+
+    .game-actions {
+        gap: 6px;
+    }
+
+    .game-actions button {
+        min-width: 0;
+        font-size: 12px;
+        padding: 12px 6px;
+    }
+
+    .modal {
+        padding: 16px;
+    }
+
+    .leaderboard-table {
+        font-size: 13px;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 8px 4px;
+    }
+
+    .tile {
+        min-width: 0;
+        min-height: 0;
+    }
 }
